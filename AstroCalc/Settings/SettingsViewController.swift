@@ -18,8 +18,8 @@ final class SettingsViewController: UITableViewController {
 
     private let defaults: UserDefaults
 
-    private let defaultTabButton = UIButton(type: .system)
-    private let themeButton = UIButton(type: .system)
+    let defaultTabButton = UIButton(type: .system)
+    let themeButton = UIButton(type: .system)
 
     private lazy var defaultTabCell = makeMenuPickerCell(
         title: "Default Tab",
@@ -48,6 +48,16 @@ final class SettingsViewController: UITableViewController {
         title = "Settings"
         navigationItem.largeTitleDisplayMode = .automatic
 
+        configureMenuButton(
+            defaultTabButton,
+            accessibilityLabel: "Default Tab",
+            accessibilityHint: "The tab shown when the app launches."
+        )
+        configureMenuButton(
+            themeButton,
+            accessibilityLabel: "Theme",
+            accessibilityHint: "Changes the app appearance between system, light, and dark."
+        )
         rebuildMenus()
 
         NotificationCenter.default.addObserver(
@@ -157,6 +167,9 @@ final class SettingsViewController: UITableViewController {
                     self.rebuildMenus()
                 }
             }
+        var tabConfig = defaultTabButton.configuration ?? makeMenuButtonConfiguration()
+        tabConfig.title = selectedTab.title
+        defaultTabButton.configuration = tabConfig
         defaultTabButton.menu = UIMenu(children: tabActions)
 
         let selectedTheme = AppTheme.stored(in: defaults)
@@ -170,7 +183,28 @@ final class SettingsViewController: UITableViewController {
                 self.rebuildMenus()
             }
         }
+        var themeConfig = themeButton.configuration ?? makeMenuButtonConfiguration()
+        themeConfig.title = selectedTheme.title
+        themeButton.configuration = themeConfig
         themeButton.menu = UIMenu(children: themeActions)
+    }
+
+    private func makeMenuButtonConfiguration() -> UIButton.Configuration {
+        var config = UIButton.Configuration.plain()
+        config.baseForegroundColor = .secondaryLabel
+        config.indicator = .popup
+        config.contentInsets = .zero
+        return config
+    }
+
+    private func configureMenuButton(_ button: UIButton, accessibilityLabel: String, accessibilityHint: String) {
+        button.configuration = makeMenuButtonConfiguration()
+        button.showsMenuAsPrimaryAction = true
+        button.changesSelectionAsPrimaryAction = true
+        button.contentHorizontalAlignment = .trailing
+        button.accessibilityLabel = accessibilityLabel
+        button.accessibilityHint = accessibilityHint
+        button.setContentHuggingPriority(.required, for: .horizontal)
     }
 
     private func makeMenuPickerCell(title: String, button: UIButton, accessibilityHint: String) -> UITableViewCell {
@@ -183,17 +217,9 @@ final class SettingsViewController: UITableViewController {
         titleLabel.textColor = .label
         titleLabel.adjustsFontForContentSizeCategory = true
 
-        var config = UIButton.Configuration.plain()
-        config.baseForegroundColor = .secondaryLabel
-        config.indicator = .popup
-        config.contentInsets = .zero
-        button.configuration = config
-        button.showsMenuAsPrimaryAction = true
-        button.changesSelectionAsPrimaryAction = true
-        button.contentHorizontalAlignment = .trailing
-        button.accessibilityLabel = title
-        button.accessibilityHint = accessibilityHint
-        button.setContentHuggingPriority(.required, for: .horizontal)
+        if button.configuration == nil {
+            configureMenuButton(button, accessibilityLabel: title, accessibilityHint: accessibilityHint)
+        }
 
         let stack = UIStackView(arrangedSubviews: [titleLabel, button])
         stack.axis = .horizontal

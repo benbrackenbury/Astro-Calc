@@ -64,9 +64,14 @@ struct UIKitAppTests {
         let (defaults, suiteName) = makeIsolatedDefaults()
         defer { defaults.removePersistentDomain(forName: suiteName) }
 
+        AppTheme.set(.dark, in: defaults)
         let settings = SettingsViewController(defaults: defaults)
         settings.loadViewIfNeeded()
         #expect(settings.numberOfSections(in: settings.tableView) == 4)
+        _ = settings.tableView(settings.tableView, cellForRowAt: IndexPath(row: 0, section: 0))
+        _ = settings.tableView(settings.tableView, cellForRowAt: IndexPath(row: 0, section: 1))
+        #expect(settings.defaultTabButton.configuration?.title == AppTab.shutterSpeed.title)
+        #expect(settings.themeButton.configuration?.title == AppTheme.dark.title)
 
         let advanced = AdvancedSettingsViewController()
         advanced.loadViewIfNeeded()
