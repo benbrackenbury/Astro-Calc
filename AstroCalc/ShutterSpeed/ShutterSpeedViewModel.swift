@@ -19,9 +19,19 @@ enum ShutterSpeedCalculator {
     static let maximumCropFactor: Double = 1.9
     static let cropFactorStep: Double = 0.1
 
+    static func clampedFocalLength(_ focalLength: Double) -> Double {
+        guard !focalLength.isNaN else { return defaultFocalLength }
+        return min(max(focalLength, minimumFocalLength), maximumFocalLength)
+    }
+
+    static func clampedCropFactor(_ cropFactor: Double) -> Double {
+        guard !cropFactor.isNaN else { return fullFrameCropFactor }
+        return min(max(cropFactor, fullFrameCropFactor), maximumCropFactor)
+    }
+
     static func maximumShutterSpeed(focalLength: Double, cropFactor: Double) -> Double {
-        let length = min(max(focalLength, minimumFocalLength), maximumFocalLength)
-        let crop = min(max(cropFactor, fullFrameCropFactor), maximumCropFactor)
+        let length = clampedFocalLength(focalLength)
+        let crop = clampedCropFactor(cropFactor)
         return ruleConstant / (crop * length)
     }
 }
