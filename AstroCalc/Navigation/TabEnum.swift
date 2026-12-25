@@ -6,9 +6,11 @@
 //  Copyright © 2023 Ben Brackenbury. All rights reserved.
 //
 
-import SwiftUI
+import Foundation
 
 enum AppTab: Int, CaseIterable, Hashable, Identifiable {
+    static let storageKey = "defaultTab"
+
     case shutterSpeed
     case settings
 
@@ -30,5 +32,9 @@ enum AppTab: Int, CaseIterable, Hashable, Identifiable {
         case .settings:
             "gear"
         }
+    }
+
+    static func storedDefault(in defaults: UserDefaults = .standard) -> AppTab {
+        AppTab(rawValue: defaults.integer(forKey: storageKey)) ?? .shutterSpeed
     }
 }

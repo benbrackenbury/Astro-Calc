@@ -8,19 +8,20 @@
 
 /* Begin PBXBuildFile section */
 		3B087067375C478AB8D113B7 /* ShutterSpeedCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D3BAC90DEAD49FC9C56F321 /* ShutterSpeedCalculatorTests.swift */; };
+		A1B2C3D4E5F6478998765432 /* UIKitAppTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C3D4E5F6A1478998765432 /* UIKitAppTests.swift */; };
 		5A762FD930B14BEC92CD7445 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 818ADD5599AD453A8D76295E /* PrivacyInfo.xcprivacy */; };
-		7E02900B2B52816D00235F96 /* AstroCalc_App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E02900A2B52816D00235F96 /* AstroCalc_App.swift */; };
-		7E18B4BA249A376B00C7B0E9 /* ShutterSpeedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E18B4B9249A376B00C7B0E9 /* ShutterSpeedView.swift */; };
+		7E02900B2B52816D00235F96 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E02900A2B52816D00235F96 /* AppDelegate.swift */; };
+		7E18B4BA249A376B00C7B0E9 /* ShutterSpeedViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E18B4B9249A376B00C7B0E9 /* ShutterSpeedViewController.swift */; };
 		7E18B4BC249A376F00C7B0E9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7E18B4BB249A376F00C7B0E9 /* Assets.xcassets */; };
 		7E18B4BF249A376F00C7B0E9 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7E18B4BE249A376F00C7B0E9 /* Preview Assets.xcassets */; };
 		7E18B4C2249A376F00C7B0E9 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 7E18B4C0249A376F00C7B0E9 /* LaunchScreen.storyboard */; };
-		7E458BDD29E9BA1F0043C930 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E458BDC29E9BA1F0043C930 /* ContentView.swift */; };
-		7E458BE029E9BA3E0043C930 /* RootNavigationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E458BDF29E9BA3E0043C930 /* RootNavigationView.swift */; };
+		7E458BDD29E9BA1F0043C930 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E458BDC29E9BA1F0043C930 /* SceneDelegate.swift */; };
+		7E458BE029E9BA3E0043C930 /* RootTabBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E458BDF29E9BA3E0043C930 /* RootTabBarController.swift */; };
 		7E458BE229E9BA6C0043C930 /* TabEnum.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E458BE129E9BA6C0043C930 /* TabEnum.swift */; };
-		7E458BE829E9BBF20043C930 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E458BE529E9BBF20043C930 /* SettingsView.swift */; };
-		7E458BEA29E9BBF20043C930 /* AppThemePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E458BE729E9BBF20043C930 /* AppThemePicker.swift */; };
-		7E458BEC29E9BC130043C930 /* AdvancedSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E458BEB29E9BC130043C930 /* AdvancedSettingsView.swift */; };
-		7E458BEE29E9C7C70043C930 /* HelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E458BED29E9C7C70043C930 /* HelpView.swift */; };
+		7E458BE829E9BBF20043C930 /* SettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E458BE529E9BBF20043C930 /* SettingsViewController.swift */; };
+		7E458BEA29E9BBF20043C930 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E458BE729E9BBF20043C930 /* AppTheme.swift */; };
+		7E458BEC29E9BC130043C930 /* AdvancedSettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E458BEB29E9BC130043C930 /* AdvancedSettingsViewController.swift */; };
+		7E458BEE29E9C7C70043C930 /* HelpViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E458BED29E9C7C70043C930 /* HelpViewController.swift */; };
 		7E458BF129E9C9500043C930 /* ShutterSpeedViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E458BF029E9C9500043C930 /* ShutterSpeedViewModel.swift */; };
 /* End PBXBuildFile section */
 
@@ -36,23 +37,24 @@
 
 /* Begin PBXFileReference section */
 		2D3BAC90DEAD49FC9C56F321 /* ShutterSpeedCalculatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShutterSpeedCalculatorTests.swift; sourceTree = "<group>"; };
-		7E02900A2B52816D00235F96 /* AstroCalc_App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AstroCalc_App.swift; sourceTree = "<group>"; };
+		B2C3D4E5F6A1478998765432 /* UIKitAppTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIKitAppTests.swift; sourceTree = "<group>"; };
+		7E02900A2B52816D00235F96 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		818ADD5599AD453A8D76295E /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		DBA40A96D99442B7B2183098 /* AstroCalcTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AstroCalcTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		7E18B4B2249A376B00C7B0E9 /* Astro Calc.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Astro Calc.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		7E18B4B9249A376B00C7B0E9 /* ShutterSpeedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShutterSpeedView.swift; sourceTree = "<group>"; };
+		7E18B4B9249A376B00C7B0E9 /* ShutterSpeedViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShutterSpeedViewController.swift; sourceTree = "<group>"; };
 		7E18B4BB249A376F00C7B0E9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		7E18B4BE249A376F00C7B0E9 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		7E18B4C1249A376F00C7B0E9 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		7E18B4C3249A376F00C7B0E9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		7E44648E249A4A0100ACB0D0 /* Astro Calc.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Astro Calc.entitlements"; sourceTree = "<group>"; };
-		7E458BDC29E9BA1F0043C930 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
-		7E458BDF29E9BA3E0043C930 /* RootNavigationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootNavigationView.swift; sourceTree = "<group>"; };
+		7E458BDC29E9BA1F0043C930 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		7E458BDF29E9BA3E0043C930 /* RootTabBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootTabBarController.swift; sourceTree = "<group>"; };
 		7E458BE129E9BA6C0043C930 /* TabEnum.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabEnum.swift; sourceTree = "<group>"; };
-		7E458BE529E9BBF20043C930 /* SettingsView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
-		7E458BE729E9BBF20043C930 /* AppThemePicker.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppThemePicker.swift; sourceTree = "<group>"; };
-		7E458BEB29E9BC130043C930 /* AdvancedSettingsView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AdvancedSettingsView.swift; sourceTree = "<group>"; };
-		7E458BED29E9C7C70043C930 /* HelpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpView.swift; sourceTree = "<group>"; };
+		7E458BE529E9BBF20043C930 /* SettingsViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SettingsViewController.swift; sourceTree = "<group>"; };
+		7E458BE729E9BBF20043C930 /* AppTheme.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
+		7E458BEB29E9BC130043C930 /* AdvancedSettingsViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AdvancedSettingsViewController.swift; sourceTree = "<group>"; };
+		7E458BED29E9C7C70043C930 /* HelpViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpViewController.swift; sourceTree = "<group>"; };
 		7E458BF029E9C9500043C930 /* ShutterSpeedViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShutterSpeedViewModel.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -96,12 +98,12 @@
 			isa = PBXGroup;
 			children = (
 				7E44648E249A4A0100ACB0D0 /* Astro Calc.entitlements */,
-				7E02900A2B52816D00235F96 /* AstroCalc_App.swift */,
-				7E458BDC29E9BA1F0043C930 /* ContentView.swift */,
+				7E02900A2B52816D00235F96 /* AppDelegate.swift */,
+				7E458BDC29E9BA1F0043C930 /* SceneDelegate.swift */,
 				7E458BDE29E9BA280043C930 /* Navigation */,
 				7E458BE429E9BBF20043C930 /* Settings */,
 				7E458BEF29E9C9410043C930 /* ShutterSpeed */,
-				7E458BED29E9C7C70043C930 /* HelpView.swift */,
+				7E458BED29E9C7C70043C930 /* HelpViewController.swift */,
 				7E18B4BB249A376F00C7B0E9 /* Assets.xcassets */,
 				7E18B4C0249A376F00C7B0E9 /* LaunchScreen.storyboard */,
 				7E18B4C3249A376F00C7B0E9 /* Info.plist */,
@@ -122,7 +124,7 @@
 		7E458BDE29E9BA280043C930 /* Navigation */ = {
 			isa = PBXGroup;
 			children = (
-				7E458BDF29E9BA3E0043C930 /* RootNavigationView.swift */,
+				7E458BDF29E9BA3E0043C930 /* RootTabBarController.swift */,
 				7E458BE129E9BA6C0043C930 /* TabEnum.swift */,
 			);
 			path = Navigation;
@@ -131,9 +133,9 @@
 		7E458BE429E9BBF20043C930 /* Settings */ = {
 			isa = PBXGroup;
 			children = (
-				7E458BE529E9BBF20043C930 /* SettingsView.swift */,
-				7E458BEB29E9BC130043C930 /* AdvancedSettingsView.swift */,
-				7E458BE729E9BBF20043C930 /* AppThemePicker.swift */,
+				7E458BE529E9BBF20043C930 /* SettingsViewController.swift */,
+				7E458BEB29E9BC130043C930 /* AdvancedSettingsViewController.swift */,
+				7E458BE729E9BBF20043C930 /* AppTheme.swift */,
 			);
 			path = Settings;
 			sourceTree = "<group>";
@@ -141,7 +143,7 @@
 		7E458BEF29E9C9410043C930 /* ShutterSpeed */ = {
 			isa = PBXGroup;
 			children = (
-				7E18B4B9249A376B00C7B0E9 /* ShutterSpeedView.swift */,
+				7E18B4B9249A376B00C7B0E9 /* ShutterSpeedViewController.swift */,
 				7E458BF029E9C9500043C930 /* ShutterSpeedViewModel.swift */,
 			);
 			path = ShutterSpeed;
@@ -151,6 +153,7 @@
 			isa = PBXGroup;
 			children = (
 				2D3BAC90DEAD49FC9C56F321 /* ShutterSpeedCalculatorTests.swift */,
+				B2C3D4E5F6A1478998765432 /* UIKitAppTests.swift */,
 			);
 			path = AstroCalcTests;
 			sourceTree = "<group>";
@@ -246,16 +249,16 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				7E458BEA29E9BBF20043C930 /* AppThemePicker.swift in Sources */,
+				7E458BEA29E9BBF20043C930 /* AppTheme.swift in Sources */,
 				7E458BE229E9BA6C0043C930 /* TabEnum.swift in Sources */,
-				7E02900B2B52816D00235F96 /* AstroCalc_App.swift in Sources */,
-				7E18B4BA249A376B00C7B0E9 /* ShutterSpeedView.swift in Sources */,
-				7E458BEE29E9C7C70043C930 /* HelpView.swift in Sources */,
-				7E458BE829E9BBF20043C930 /* SettingsView.swift in Sources */,
+				7E02900B2B52816D00235F96 /* AppDelegate.swift in Sources */,
+				7E18B4BA249A376B00C7B0E9 /* ShutterSpeedViewController.swift in Sources */,
+				7E458BEE29E9C7C70043C930 /* HelpViewController.swift in Sources */,
+				7E458BE829E9BBF20043C930 /* SettingsViewController.swift in Sources */,
 				7E458BF129E9C9500043C930 /* ShutterSpeedViewModel.swift in Sources */,
-				7E458BE029E9BA3E0043C930 /* RootNavigationView.swift in Sources */,
-				7E458BDD29E9BA1F0043C930 /* ContentView.swift in Sources */,
-				7E458BEC29E9BC130043C930 /* AdvancedSettingsView.swift in Sources */,
+				7E458BE029E9BA3E0043C930 /* RootTabBarController.swift in Sources */,
+				7E458BDD29E9BA1F0043C930 /* SceneDelegate.swift in Sources */,
+				7E458BEC29E9BC130043C930 /* AdvancedSettingsViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -264,6 +267,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				3B087067375C478AB8D113B7 /* ShutterSpeedCalculatorTests.swift in Sources */,
+				A1B2C3D4E5F6478998765432 /* UIKitAppTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
