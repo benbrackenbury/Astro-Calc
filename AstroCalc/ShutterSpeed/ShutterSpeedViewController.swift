@@ -327,19 +327,23 @@ final class ShutterSpeedViewController: UITableViewController {
     // MARK: - State & Persistence
 
     private func loadStoredValues() {
-        let storedFocal = (defaults.object(forKey: StorageKey.focalLength) as? Double)
-            ?? ShutterSpeedCalculator.defaultFocalLength
+        let storedFocal = defaults.object(forKey: StorageKey.focalLength) != nil
+            ? defaults.double(forKey: StorageKey.focalLength)
+            : ShutterSpeedCalculator.defaultFocalLength
         let safeFocal = storedFocal.isNaN ? ShutterSpeedCalculator.defaultFocalLength : storedFocal
         focalLength = min(
             max(safeFocal.rounded(), ShutterSpeedCalculator.minimumFocalLength),
             ShutterSpeedCalculator.maximumFocalLength
         )
 
-        let storedIsCropped = (defaults.object(forKey: StorageKey.isCropped) as? Int) ?? 0
+        let storedIsCropped = defaults.object(forKey: StorageKey.isCropped) != nil
+            ? defaults.integer(forKey: StorageKey.isCropped)
+            : 0
         isCropped = storedIsCropped == 1 ? 1 : 0
 
-        let storedCrop = (defaults.object(forKey: StorageKey.sensorCrop) as? Double)
-            ?? ShutterSpeedCalculator.defaultCropFactor
+        let storedCrop = defaults.object(forKey: StorageKey.sensorCrop) != nil
+            ? defaults.double(forKey: StorageKey.sensorCrop)
+            : ShutterSpeedCalculator.defaultCropFactor
         let safeCrop = storedCrop.isNaN ? ShutterSpeedCalculator.defaultCropFactor : storedCrop
         sensorCrop = min(
             max((safeCrop * 10).rounded() / 10, ShutterSpeedCalculator.minimumCropFactor),

@@ -11,10 +11,16 @@ import UIKit
 final class HelpViewController: UIViewController {
     private let contentViews: [UIView]
     private let spacing: CGFloat
+    private let onContentSizeCategoryChange: (() -> Void)?
 
-    init(spacing: CGFloat = 32, contentViews: [UIView]) {
+    init(
+        spacing: CGFloat = 32,
+        contentViews: [UIView],
+        onContentSizeCategoryChange: (() -> Void)? = nil
+    ) {
         self.spacing = spacing
         self.contentViews = contentViews
+        self.onContentSizeCategoryChange = onContentSizeCategoryChange
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -58,6 +64,12 @@ final class HelpViewController: UIViewController {
             stackView.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -16),
             stackView.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor, constant: -32),
         ])
+
+        if onContentSizeCategoryChange != nil {
+            registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: HelpViewController, _) in
+                self.onContentSizeCategoryChange?()
+            }
+        }
     }
 
     @objc private func dismissSelf() {
@@ -70,32 +82,40 @@ final class HelpViewController: UIViewController {
         )
 
         let ruleLabel = makeBodyLabel(text: nil)
-        let ruleText = NSMutableAttributedString(
-            string: "To calculate this we use the ",
-            attributes: [.font: UIFont.preferredFont(forTextStyle: .body)]
-        )
-        let boldDescriptor = UIFontDescriptor.preferredFontDescriptor(withTextStyle: .body)
-            .withSymbolicTraits(.traitBold)
-        let boldFont = boldDescriptor.map { UIFont(descriptor: $0, size: 0) }
-            ?? UIFont.preferredFont(forTextStyle: .body)
-        ruleText.append(NSAttributedString(string: "500 Rule", attributes: [.font: boldFont]))
-        ruleText.append(NSAttributedString(string: ":", attributes: [.font: UIFont.preferredFont(forTextStyle: .body)]))
-        ruleLabel.attributedText = ruleText
-
         let formulaPrefixLabel = makeBodyLabel(text: "Max shutter speed =")
-
         let formulaLabel = makeBodyLabel(text: "500 / (crop * focal length)")
-        if let italicDescriptor = UIFontDescriptor.preferredFontDescriptor(withTextStyle: .body)
-            .withSymbolicTraits(.traitItalic) {
-            formulaLabel.font = UIFont(descriptor: italicDescriptor, size: 0)
+
+        let applyDynamicFonts = {
+            let bodyFont = UIFont.preferredFont(forTextStyle: .body)
+            let boldDescriptor = UIFontDescriptor.preferredFontDescriptor(withTextStyle: .body)
+                .withSymbolicTraits(.traitBold)
+            let boldFont = boldDescriptor.map { UIFont(descriptor: $0, size: 0) } ?? bodyFont
+            let ruleText = NSMutableAttributedString(
+                string: "To calculate this we use the ",
+                attributes: [.font: bodyFont]
+            )
+            ruleText.append(NSAttributedString(string: "500 Rule", attributes: [.font: boldFont]))
+            ruleText.append(NSAttributedString(string: ":", attributes: [.font: bodyFont]))
+            ruleLabel.attributedText = ruleText
+
+            if let italicDescriptor = UIFontDescriptor.preferredFontDescriptor(withTextStyle: .body)
+                .withSymbolicTraits(.traitItalic) {
+                formulaLabel.font = UIFont(descriptor: italicDescriptor, size: 0)
+            } else {
+                formulaLabel.font = bodyFont
+            }
         }
+        applyDynamicFonts()
 
         let formulaStack = UIStackView(arrangedSubviews: [formulaPrefixLabel, formulaLabel])
         formulaStack.axis = .vertical
         formulaStack.alignment = .leading
         formulaStack.spacing = 5
 
-        return HelpViewController(contentViews: [introLabel, ruleLabel, formulaStack])
+        return HelpViewController(
+            contentViews: [introLabel, ruleLabel, formulaStack],
+            onContentSizeCategoryChange: applyDynamicFonts
+        )
     }
 
     private static func makeBodyLabel(text: String?) -> UILabel {

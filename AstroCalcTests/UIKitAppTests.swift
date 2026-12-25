@@ -40,6 +40,14 @@ struct UIKitAppTests {
         #expect(controller.tableView(controller.tableView, numberOfRowsInSection: 1) == 2)
         #expect(abs(controller.shutterSpeed - (500.0 / 75.0)) < 0.0001)
 
+        // Verify persisted focal length, cropped state, and crop factor restore on a fresh controller.
+        let restored = ShutterSpeedViewController(defaults: defaults)
+        restored.loadViewIfNeeded()
+        #expect(restored.focalLength == 50)
+        #expect(restored.isCropped == 1)
+        #expect(restored.sensorCrop == 1.5)
+        #expect(restored.tableView(restored.tableView, numberOfRowsInSection: 1) == 2)
+
         controller.resetToDefault()
         #expect(controller.focalLength == ShutterSpeedCalculator.defaultFocalLength)
         #expect(controller.isCropped == 0)
