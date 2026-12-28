@@ -75,6 +75,7 @@ struct UIKitAppTests {
         #expect(!lenses.isHidden)
         #expect(controller.tableView.numberOfSections == 3)
         #expect(lenses.frame.minX >= controller.tableView.frame.maxX)
+        #expect(lenses.frame.height == view.bounds.height)
         let index = IndexPath(row: 5, section: 0)
         let cell = try #require(lenses.cellForRow(at: index))
         #expect(cell.accessibilityLabel == "50 millimeters")
@@ -106,6 +107,52 @@ struct UIKitAppTests {
         resize(width: 951, height: 669, regular: true)
         #expect(lenses.isHidden)
         #expect(controller.tableView.numberOfSections == 4)
+    }
+
+    @Test func comparisonPanesUseBothSidesOfAnOffCenterFold() {
+        let book = ShutterSpeedViewController.comparisonPanes(
+            in: CGRect(x: 64, y: 44, width: 887, height: 589),
+            division: CGRect(x: 453, y: 0, width: 44, height: 669),
+            direction: .rightToLeft
+        )
+        #expect(book.calculator.minX == 497)
+        #expect(book.calculator.maxX == 951)
+        #expect(book.lenses.minX == 64)
+        #expect(book.lenses.maxX == 453)
+
+        let tabletop = ShutterSpeedViewController.comparisonPanes(
+            in: CGRect(x: 0, y: 95, width: 669, height: 822),
+            division: CGRect(x: 0, y: 451, width: 669, height: 48),
+            direction: .leftToRight
+        )
+        #expect(tabletop.calculator.maxY == 451)
+        #expect(tabletop.lenses.minY == 499)
+        #expect(tabletop.lenses.maxY == 917)
+    }
+
+    @Test func selectingALensRevealsTheResultInShortWindows() throws {
+        let (defaults, suiteName) = makeIsolatedDefaults()
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let controller = ShutterSpeedViewController(defaults: defaults)
+        let view = try #require(controller.view)
+        view.frame = CGRect(x: 0, y: 0, width: 678, height: 300)
+        controller.setSensorCropped(true, animated: false)
+        view.layoutIfNeeded()
+        let result = IndexPath(row: 0, section: 2)
+        let calculator = controller.tableView
+        #expect(!controller.comparisons.isHidden)
+        #expect(!calculator.bounds.intersects(calculator.rectForRow(at: result)))
+        controller.updateFocalLength(40)
+        let reading = try #require(controller.resultValueLabel.text)
+        #expect(controller.navigationItem.title?.contains(reading) == true)
+        UIView.performWithoutAnimation {
+            controller.tableView(controller.comparisons, didSelectRowAt: IndexPath(row: 1, section: 0))
+        }
+        #expect(calculator.bounds.contains(calculator.rectForRow(at: result)))
+        view.frame = CGRect(x: 0, y: 0, width: 466, height: 678)
+        view.setNeedsLayout()
+        view.layoutIfNeeded()
+        #expect(controller.navigationItem.title == controller.title)
     }
 
     @Test func appThemeMapsToUIUserInterfaceStyle() {

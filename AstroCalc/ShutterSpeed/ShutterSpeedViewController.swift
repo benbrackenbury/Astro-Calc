@@ -26,6 +26,7 @@ final class ShutterSpeedViewController: UIViewController, UITableViewDataSource,
         static let sensorCrop = "sensorCrop"
     }
 
+    private let calculatorView = CalculatorView()
     private let defaults: UserDefaults
 
     private(set) var focalLength: Double = ShutterSpeedCalculator.defaultFocalLength
@@ -110,6 +111,10 @@ final class ShutterSpeedViewController: UIViewController, UITableViewDataSource,
         fatalError("init(coder:) has not been implemented")
     }
 
+    override func loadView() {
+        view = calculatorView
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
 
@@ -118,23 +123,9 @@ final class ShutterSpeedViewController: UIViewController, UITableViewDataSource,
         navigationItem.rightBarButtonItems = [moreBarButtonItem, helpBarButtonItem]
 
         view.backgroundColor = .systemGroupedBackground
-        let columns = UIStackView(arrangedSubviews: [tableView, comparisons])
-        columns.distribution = .fillEqually
-        columns.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(columns)
-        let safe = view.safeAreaLayoutGuide
-        let fillWidth = columns.widthAnchor.constraint(equalTo: safe.widthAnchor)
-        fillWidth.priority = .defaultHigh
-        NSLayoutConstraint.activate([
-            columns.topAnchor.constraint(equalTo: safe.topAnchor),
-            columns.bottomAnchor.constraint(equalTo: safe.bottomAnchor),
-            columns.centerXAnchor.constraint(equalTo: safe.centerXAnchor),
-            columns.widthAnchor.constraint(lessThanOrEqualTo: safe.widthAnchor),
-            columns.widthAnchor.constraint(lessThanOrEqualToConstant: 1100),
-            fillWidth,
-        ])
         comparisons.isHidden = true
         for list in [tableView, comparisons] {
+            view.addSubview(list)
             list.backgroundColor = .clear
             list.contentInsetAdjustmentBehavior = .never
             list.register(UITableViewCell.self, forCellReuseIdentifier: "lens")
@@ -162,14 +153,54 @@ final class ShutterSpeedViewController: UIViewController, UITableViewDataSource,
 
     override func viewWillLayoutSubviews() {
         super.viewWillLayoutSubviews()
-        let available = view.bounds.inset(by: view.safeAreaInsets)
-        let canCompare = available.width >= 580
-            && (traitCollection.horizontalSizeClass == .regular || available.width > available.height)
-            && !traitCollection.preferredContentSizeCategory.isAccessibilityCategory
-        guard canCompare != showsLensColumn else { return }
-        comparisons.isHidden = !canCompare
-        if canCompare { comparisons.reloadData() }
-        tableView.reloadData()
+        let safe = view.bounds.inset(by: view.safeAreaInsets)
+        let available = safe.insetBy(dx: max(0, (safe.width - 1100) / 2), dy: 0)
+        let canCompare = available.width >= 580 && !traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        if canCompare != showsLensColumn {
+            comparisons.isHidden = !canCompare
+            if canCompare { comparisons.reloadData() }
+            tableView.reloadData()
+        }
+        guard canCompare else {
+            tableView.frame = available
+            return
+        }
+
+        let panes = Self.comparisonPanes(
+            in: available, division: calculatorView.division,
+            direction: view.effectiveUserInterfaceLayoutDirection
+        )
+        tableView.frame = panes.calculator
+        comparisons.frame = panes.lenses
+    }
+
+    static func comparisonPanes(
+        in area: CGRect, division: CGRect?, direction: UIUserInterfaceLayoutDirection
+    ) -> (calculator: CGRect, lenses: CGRect) {
+        let fold = division?.intersection(area) ?? .null
+        if !fold.isEmpty, fold.width > fold.height {
+            return (
+                area.divided(atDistance: fold.minY - area.minY, from: .minYEdge).slice,
+                area.divided(atDistance: area.maxY - fold.maxY, from: .maxYEdge).slice
+            )
+        }
+        let leftWidth = fold.isEmpty ? area.width / 2 : fold.minX - area.minX
+        let rightWidth = fold.isEmpty ? area.width / 2 : area.maxX - fold.maxX
+        let left = area.divided(atDistance: leftWidth, from: .minXEdge).slice
+        let right = area.divided(atDistance: rightWidth, from: .maxXEdge).slice
+        return direction == .rightToLeft ? (right, left) : (left, right)
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        updateNavigationTitle()
+    }
+
+    private func updateNavigationTitle() {
+        // Keep a live reading in reach of the slider even when the result is a scroll away.
+        let needsReading = showsLensColumn && tableView.contentSize.height > tableView.bounds.height
+        let heading = needsReading ? resultValueLabel.text.map { "Max \($0)" } : title
+        if navigationItem.title != heading { navigationItem.title = heading }
     }
 
     // MARK: - Table View Data Source
@@ -252,10 +283,11 @@ final class ShutterSpeedViewController: UIViewController, UITableViewDataSource,
         guard section(indexPath.section, in: tableView) == .lenses else { return }
         tableView.deselectRow(at: indexPath, animated: true)
         updateFocalLength(lensLengths[indexPath.row])
-        if !showsLensColumn {
-            let result = IndexPath(row: 0, section: Section.result.rawValue)
-            tableView.scrollToRow(at: result, at: .middle, animated: !UIAccessibility.isReduceMotionEnabled)
-        }
+        let result = IndexPath(row: 0, section: Section.result.rawValue)
+        self.tableView.scrollToRow(
+            at: result, at: showsLensColumn ? .none : .middle,
+            animated: !UIAccessibility.isReduceMotionEnabled
+        )
     }
 
     private func configureLens(_ cell: UITableViewCell, length: Double) {
@@ -485,6 +517,7 @@ final class ShutterSpeedViewController: UIViewController, UITableViewDataSource,
     private func updateResultDisplay(previousLength: Double? = nil) {
         let formatted = "\(shutterSpeed.formatted(.number.precision(.fractionLength(2)))) seconds"
         resultValueLabel.text = formatted
+        updateNavigationTitle()
         resultCell.accessibilityValue = formatted
         let crop = effectiveCropFactor.formatted(.number.precision(.fractionLength(1)))
         calculationLabel.text = "500 ÷ (\(Int(focalLength)) × \(crop))"
@@ -643,5 +676,20 @@ final class ShutterSpeedViewController: UIViewController, UITableViewDataSource,
         ).pointSize
         let baseFont = UIFont.monospacedDigitSystemFont(ofSize: baseSize, weight: weight)
         return UIFontMetrics(forTextStyle: style).scaledFont(for: baseFont)
+    }
+}
+
+private final class CalculatorView: UIView {
+    private(set) var division: CGRect?
+
+    override func updateConstraints() {
+        if #available(iOS 27.1, *) {
+            let frame = reservedRegions(kind: .division).first?.frame
+            if division != frame {
+                division = frame
+                setNeedsLayout()
+            }
+        }
+        super.updateConstraints()
     }
 }
