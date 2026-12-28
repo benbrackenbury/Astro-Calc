@@ -55,6 +55,59 @@ struct UIKitAppTests {
         #expect(controller.tableView(controller.tableView, numberOfRowsInSection: 1) == 1)
     }
 
+    @Test func lensComparisonTracksSensorAndKeepsTheSelectionWhenFolded() throws {
+        let (defaults, suiteName) = makeIsolatedDefaults()
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let controller = ShutterSpeedViewController(defaults: defaults)
+        let view = try #require(controller.view)
+        let lenses = controller.comparisons
+        func resize(width: CGFloat, height: CGFloat, regular: Bool) {
+            controller.traitOverrides.horizontalSizeClass = regular ? .regular : .compact
+            view.frame = CGRect(x: 0, y: 0, width: width, height: height)
+            view.setNeedsLayout()
+            view.layoutIfNeeded()
+        }
+
+        resize(width: 466, height: 678, regular: false)
+        #expect(lenses.isHidden)
+        #expect(controller.tableView.numberOfSections == 4)
+        resize(width: 951, height: 669, regular: true)
+        #expect(!lenses.isHidden)
+        #expect(controller.tableView.numberOfSections == 3)
+        #expect(lenses.frame.minX >= controller.tableView.frame.maxX)
+        let index = IndexPath(row: 5, section: 0)
+        let cell = try #require(lenses.cellForRow(at: index))
+        #expect(cell.accessibilityLabel == "50 millimeters")
+        #expect(cell.accessibilityValue == "\(10.0.formatted(.number.precision(.fractionLength(2)))) seconds")
+        controller.setSensorCropped(true, animated: false)
+        controller.updateSensorCrop(1.5)
+        #expect(cell.accessibilityValue == "\((500.0 / 75.0).formatted(.number.precision(.fractionLength(2)))) seconds")
+
+        controller.tableView(lenses, didSelectRowAt: index)
+        #expect(controller.focalLength == 50)
+        #expect(cell.accessoryType == .checkmark)
+        #expect(controller.resultValueLabel.text == cell.accessibilityValue)
+
+        resize(width: 350, height: 669, regular: false)
+        #expect(lenses.isHidden)
+        #expect(controller.focalLength == 50)
+        #expect(controller.sensorCrop == 1.5)
+        #expect(controller.tableView.frame.width == view.bounds.width)
+        let foldedLens = controller.tableView(controller.tableView, cellForRowAt: IndexPath(row: 5, section: 3))
+        #expect(foldedLens.accessoryType == .checkmark)
+        resize(width: 669, height: 951, regular: true)
+        #expect(!lenses.isHidden)
+        #expect(lenses.cellForRow(at: index)?.accessoryType == .checkmark)
+        controller.resetToDefault()
+        #expect(lenses.cellForRow(at: index)?.accessoryType == UITableViewCell.AccessoryType.none)
+        #expect(controller.focalLength == ShutterSpeedCalculator.defaultFocalLength)
+
+        controller.traitOverrides.preferredContentSizeCategory = .accessibilityExtraLarge
+        resize(width: 951, height: 669, regular: true)
+        #expect(lenses.isHidden)
+        #expect(controller.tableView.numberOfSections == 4)
+    }
+
     @Test func appThemeMapsToUIUserInterfaceStyle() {
         #expect(AppTheme.system.userInterfaceStyle == .unspecified)
         #expect(AppTheme.light.userInterfaceStyle == .light)

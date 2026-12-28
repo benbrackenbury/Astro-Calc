@@ -7,11 +7,17 @@
 
 import UIKit
 
-final class ShutterSpeedViewController: UITableViewController {
+final class ShutterSpeedViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
+    let tableView = UITableView(frame: .zero, style: .insetGrouped)
+    let comparisons = UITableView(frame: .zero, style: .insetGrouped)
+    private let lensLengths: [Double] = [14, 20, 24, 28, 35, 50, 85, 135, 200]
+    private let calculationLabel = UILabel()
+
     private enum Section: Int, CaseIterable {
         case focalLength
         case sensorCrop
         case result
+        case lenses
     }
 
     private enum StorageKey {
@@ -96,7 +102,7 @@ final class ShutterSpeedViewController: UITableViewController {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        super.init(style: .insetGrouped)
+        super.init(nibName: nil, bundle: nil)
     }
 
     @available(*, unavailable)
@@ -111,7 +117,30 @@ final class ShutterSpeedViewController: UITableViewController {
         navigationItem.largeTitleDisplayMode = .never
         navigationItem.rightBarButtonItems = [moreBarButtonItem, helpBarButtonItem]
 
-        tableView.allowsSelection = false
+        view.backgroundColor = .systemGroupedBackground
+        let columns = UIStackView(arrangedSubviews: [tableView, comparisons])
+        columns.distribution = .fillEqually
+        columns.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(columns)
+        let safe = view.safeAreaLayoutGuide
+        let fillWidth = columns.widthAnchor.constraint(equalTo: safe.widthAnchor)
+        fillWidth.priority = .defaultHigh
+        NSLayoutConstraint.activate([
+            columns.topAnchor.constraint(equalTo: safe.topAnchor),
+            columns.bottomAnchor.constraint(equalTo: safe.bottomAnchor),
+            columns.centerXAnchor.constraint(equalTo: safe.centerXAnchor),
+            columns.widthAnchor.constraint(lessThanOrEqualTo: safe.widthAnchor),
+            columns.widthAnchor.constraint(lessThanOrEqualToConstant: 1100),
+            fillWidth,
+        ])
+        comparisons.isHidden = true
+        for list in [tableView, comparisons] {
+            list.backgroundColor = .clear
+            list.contentInsetAdjustmentBehavior = .never
+            list.register(UITableViewCell.self, forCellReuseIdentifier: "lens")
+            list.dataSource = self
+            list.delegate = self
+        }
         tableView.keyboardDismissMode = .onDrag
 
         configureControls()
@@ -131,14 +160,33 @@ final class ShutterSpeedViewController: UITableViewController {
         refreshFromDefaultsIfNeeded()
     }
 
-    // MARK: - Table View Data Source
-
-    override func numberOfSections(in tableView: UITableView) -> Int {
-        Section.allCases.count
+    override func viewWillLayoutSubviews() {
+        super.viewWillLayoutSubviews()
+        let available = view.bounds.inset(by: view.safeAreaInsets)
+        let canCompare = available.width >= 580
+            && (traitCollection.horizontalSizeClass == .regular || available.width > available.height)
+            && !traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        guard canCompare != showsLensColumn else { return }
+        comparisons.isHidden = !canCompare
+        if canCompare { comparisons.reloadData() }
+        tableView.reloadData()
     }
 
-    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        guard let section = Section(rawValue: section) else { return 0 }
+    // MARK: - Table View Data Source
+
+    private var showsLensColumn: Bool { !comparisons.isHidden }
+
+    private func section(_ index: Int, in list: UITableView) -> Section? {
+        list === comparisons ? .lenses : Section(rawValue: index)
+    }
+
+    func numberOfSections(in tableView: UITableView) -> Int {
+        if tableView === comparisons { return 1 }
+        return showsLensColumn ? Section.allCases.count - 1 : Section.allCases.count
+    }
+
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        guard let section = self.section(section, in: tableView) else { return 0 }
         switch section {
         case .focalLength:
             return 2
@@ -146,11 +194,13 @@ final class ShutterSpeedViewController: UITableViewController {
             return usesCropSensor ? 2 : 1
         case .result:
             return 1
+        case .lenses:
+            return lensLengths.count
         }
     }
 
-    override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-        guard let section = Section(rawValue: section) else { return nil }
+    func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
+        guard let section = self.section(section, in: tableView) else { return nil }
         switch section {
         case .focalLength:
             return "Focal Length"
@@ -158,16 +208,26 @@ final class ShutterSpeedViewController: UITableViewController {
             return "Sensor Crop"
         case .result:
             return nil
+        case .lenses:
+            return "Compare lenses"
         }
     }
 
-    override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
-        guard let section = Section(rawValue: section), section == .sensorCrop else { return nil }
-        return sensorCropFooterText
+    func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
+        switch self.section(section, in: tableView) {
+        case .lenses: return "Times use the selected sensor. Tap a lens to set the focal length."
+        case .sensorCrop: return sensorCropFooterText
+        default: return nil
+        }
     }
 
-    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        guard let section = Section(rawValue: indexPath.section) else { return UITableViewCell() }
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        guard let section = section(indexPath.section, in: tableView) else { return UITableViewCell() }
+        if section == .lenses {
+            let cell = tableView.dequeueReusableCell(withIdentifier: "lens", for: indexPath)
+            configureLens(cell, length: lensLengths[indexPath.row])
+            return cell
+        }
         switch (section, indexPath.row) {
         case (.focalLength, 0):
             return focalLengthStepperCell
@@ -184,13 +244,41 @@ final class ShutterSpeedViewController: UITableViewController {
         }
     }
 
+    func tableView(_ tableView: UITableView, shouldHighlightRowAt indexPath: IndexPath) -> Bool {
+        section(indexPath.section, in: tableView) == .lenses
+    }
+
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        guard section(indexPath.section, in: tableView) == .lenses else { return }
+        tableView.deselectRow(at: indexPath, animated: true)
+        updateFocalLength(lensLengths[indexPath.row])
+        if !showsLensColumn {
+            let result = IndexPath(row: 0, section: Section.result.rawValue)
+            tableView.scrollToRow(at: result, at: .middle, animated: !UIAccessibility.isReduceMotionEnabled)
+        }
+    }
+
+    private func configureLens(_ cell: UITableViewCell, length: Double) {
+        let speed = ShutterSpeedCalculator.maximumShutterSpeed(focalLength: length, cropFactor: effectiveCropFactor)
+        let time = speed.formatted(.number.precision(.fractionLength(2)))
+        var config = UIListContentConfiguration.valueCell()
+        config.text = "\(Int(length)) mm"
+        config.secondaryText = "\(time) s"
+        config.secondaryTextProperties.font = Self.monospacedDigitFont(forTextStyle: .body)
+        config.secondaryTextProperties.color = length == focalLength ? .tintColor : .secondaryLabel
+        cell.contentConfiguration = config
+        cell.accessoryType = length == focalLength ? .checkmark : .none
+        cell.accessibilityLabel = "\(Int(length)) millimeters"
+        cell.accessibilityValue = "\(time) seconds"
+        cell.accessibilityTraits = length == focalLength ? [.button, .selected] : .button
+    }
+
     // MARK: - Setup
 
     private func configureControls() {
         focalLengthValueLabel.font = Self.monospacedDigitFont(forTextStyle: .body)
         focalLengthValueLabel.textColor = .secondaryLabel
         focalLengthValueLabel.adjustsFontForContentSizeCategory = true
-        focalLengthValueLabel.setContentHuggingPriority(.required, for: .horizontal)
 
         focalLengthStepper.minimumValue = ShutterSpeedCalculator.minimumFocalLength
         focalLengthStepper.maximumValue = ShutterSpeedCalculator.maximumFocalLength
@@ -208,7 +296,6 @@ final class ShutterSpeedViewController: UITableViewController {
         cropFactorValueLabel.font = Self.monospacedDigitFont(forTextStyle: .body)
         cropFactorValueLabel.textColor = .secondaryLabel
         cropFactorValueLabel.adjustsFontForContentSizeCategory = true
-        cropFactorValueLabel.setContentHuggingPriority(.required, for: .horizontal)
 
         cropFactorStepper.minimumValue = ShutterSpeedCalculator.minimumCropFactor
         cropFactorStepper.maximumValue = ShutterSpeedCalculator.maximumCropFactor
@@ -231,11 +318,21 @@ final class ShutterSpeedViewController: UITableViewController {
         titleLabel.textColor = .label
         titleLabel.adjustsFontForContentSizeCategory = true
 
-        let stack = UIStackView(arrangedSubviews: [titleLabel, valueLabel, stepper])
-        stack.axis = .horizontal
+        titleLabel.numberOfLines = 0
+        valueLabel.numberOfLines = 0
+        let labels = UIStackView(arrangedSubviews: [titleLabel, valueLabel])
+        labels.axis = .vertical
+        labels.alignment = .leading
+        labels.spacing = 2
+        stepper.setContentHuggingPriority(.required, for: .horizontal)
+        stepper.setContentCompressionResistancePriority(.required, for: .horizontal)
+        let stack = UIStackView(arrangedSubviews: [labels, stepper])
         stack.alignment = .center
         stack.spacing = 12
-        stack.setCustomSpacing(8, after: titleLabel)
+        stack.axis = traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? .vertical : .horizontal
+        stack.registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (stack: UIStackView, _) in
+            stack.axis = stack.traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? .vertical : .horizontal
+        }
         stack.translatesAutoresizingMaskIntoConstraints = false
 
         cell.contentView.addSubview(stack)
@@ -308,7 +405,12 @@ final class ShutterSpeedViewController: UITableViewController {
         titleLabel.numberOfLines = 0
         titleLabel.adjustsFontForContentSizeCategory = true
 
-        let stack = UIStackView(arrangedSubviews: [titleLabel, resultValueLabel])
+        calculationLabel.font = Self.monospacedDigitFont(forTextStyle: .footnote)
+        calculationLabel.textColor = .secondaryLabel
+        calculationLabel.textAlignment = .center
+        calculationLabel.numberOfLines = 0
+        calculationLabel.adjustsFontForContentSizeCategory = true
+        let stack = UIStackView(arrangedSubviews: [titleLabel, resultValueLabel, calculationLabel])
         stack.axis = .vertical
         stack.alignment = .fill
         stack.spacing = 8
@@ -380,10 +482,23 @@ final class ShutterSpeedViewController: UITableViewController {
         updateResultDisplay()
     }
 
-    private func updateResultDisplay() {
+    private func updateResultDisplay(previousLength: Double? = nil) {
         let formatted = "\(shutterSpeed.formatted(.number.precision(.fractionLength(2)))) seconds"
         resultValueLabel.text = formatted
         resultCell.accessibilityValue = formatted
+        let crop = effectiveCropFactor.formatted(.number.precision(.fractionLength(1)))
+        calculationLabel.text = "500 ÷ (\(Int(focalLength)) × \(crop))"
+        let list = showsLensColumn ? comparisons : tableView
+        guard !list.bounds.isEmpty else { return }
+        for indexPath in list.indexPathsForVisibleRows ?? [] {
+            guard section(indexPath.section, in: list) == .lenses else { continue }
+            let length = lensLengths[indexPath.row]
+            // Moving the slider only changes which row has the checkmark.
+            if let previousLength, length != previousLength && length != focalLength { continue }
+            if let cell = list.cellForRow(at: indexPath) {
+                configureLens(cell, length: length)
+            }
+        }
     }
 
     // MARK: - Actions
@@ -403,13 +518,14 @@ final class ShutterSpeedViewController: UITableViewController {
             max(value.rounded(), ShutterSpeedCalculator.minimumFocalLength),
             ShutterSpeedCalculator.maximumFocalLength
         )
+        let previousLength = focalLength
         focalLength = clamped
         defaults.set(clamped, forKey: StorageKey.focalLength)
         focalLengthStepper.value = clamped
         focalLengthSlider.value = Float(clamped)
         focalLengthValueLabel.text = "\(clamped.formatted(.number.precision(.fractionLength(0)))) mm"
         focalLengthStepper.accessibilityValue = "\(Int(clamped)) millimeters"
-        updateResultDisplay()
+        updateResultDisplay(previousLength: previousLength)
     }
 
     @objc private func sensorTypeChanged(_ sender: UISegmentedControl) {
