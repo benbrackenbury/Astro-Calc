@@ -133,6 +133,7 @@ final class ShutterSpeedViewController: UIViewController, UITableViewDataSource,
             list.delegate = self
         }
         tableView.keyboardDismissMode = .onDrag
+        tableView.selfSizingInvalidation = .enabledIncludingConstraints
 
         configureControls()
         loadStoredValues()
@@ -574,7 +575,7 @@ final class ShutterSpeedViewController: UIViewController, UITableViewDataSource,
         sensorSegmentedControl.selectedSegmentIndex = newValue
         updateResultDisplay()
 
-        guard view.window != nil else {
+        guard view.window != nil, !tableView.bounds.isEmpty else {
             tableView.reloadData()
             return
         }
@@ -682,12 +683,20 @@ final class ShutterSpeedViewController: UIViewController, UITableViewDataSource,
 private final class CalculatorView: UIView {
     private(set) var division: CGRect?
 
+    override var bounds: CGRect {
+        didSet {
+            if oldValue.size != bounds.size { setNeedsUpdateConstraints() }
+        }
+    }
+
     override func updateConstraints() {
         if #available(iOS 27.1, *) {
             let frame = reservedRegions(kind: .division).first?.frame
             if division != frame {
                 division = frame
                 setNeedsLayout()
+                // At a fixed window size UIKit can coalesce a layout request during this pass.
+                DispatchQueue.main.async { [weak self] in self?.setNeedsLayout() }
             }
         }
         super.updateConstraints()

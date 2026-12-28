@@ -109,6 +109,48 @@ struct UIKitAppTests {
         #expect(controller.tableView.numberOfSections == 4)
     }
 
+    @Test func narrowStepperRowsGrowAndShrinkWithTextSize() throws {
+        let (defaults, suiteName) = makeIsolatedDefaults()
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let controller = ShutterSpeedViewController(defaults: defaults)
+        // Dynamic Type only propagates to the stepper stacks in a window.
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        let host = UIViewController()
+        window.rootViewController = host
+        window.isHidden = false
+        defer { window.isHidden = true }
+        let view = try #require(controller.view)
+        let table = controller.tableView
+        host.addChild(controller)
+        host.view.addSubview(view)
+        controller.didMove(toParent: host)
+        view.frame = CGRect(x: 0, y: 0, width: 372, height: 720)
+        controller.setSensorCropped(true, animated: false)
+        controller.updateSensorCrop(1.5)
+        controller.updateFocalLength(37)
+
+        func heights(at size: UIContentSizeCategory) -> [CGFloat] {
+            controller.traitOverrides.preferredContentSizeCategory = size
+            controller.updateTraitsIfNeeded()
+            view.setNeedsLayout()
+            view.layoutIfNeeded()
+            table.layoutIfNeeded()
+            return [IndexPath(row: 0, section: 0), IndexPath(row: 1, section: 1)].map {
+                table.rectForRow(at: $0).height
+            }
+        }
+
+        let original = heights(at: .large)
+        let larger = heights(at: .accessibilityExtraLarge)
+        #expect(larger[0] > original[0])
+        #expect(larger[1] > original[1])
+        #expect(heights(at: .large) == original)
+        #expect(controller.focalLength == 37)
+        #expect(controller.sensorCrop == 1.5)
+        #expect(controller.comparisons.isHidden)
+    }
+
     @Test func comparisonPanesUseBothSidesOfAnOffCenterFold() {
         let book = ShutterSpeedViewController.comparisonPanes(
             in: CGRect(x: 64, y: 44, width: 887, height: 589),
